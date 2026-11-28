@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pixelora – AI photo and video editing</title>
+<meta name="description" content="Swap faces, remove backgrounds, upscale and edit photos with a text prompt.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f7;--surface:#fff;--ink:#14213d;--muted:#55627a;--line:#d3dbe8;--accent:#3a4bff;--accent-ink:#fff;--soft:#e2e8ff;--warn:#fff4d6;--warn-ink:#6b4a00}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f1626;--surface:#172138;--ink:#eef2fb;--muted:#9aa8c4;--line:#2a3856;--accent:#7b88ff;--accent-ink:#0f1626;--soft:#222d52;--warn:#3a3014;--warn-ink:#f5dd9a}}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 "Instrument Sans",system-ui,sans-serif}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;line-height:1.08;margin:0;letter-spacing:-.02em}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.logo{font:800 22px "Bricolage Grotesque",sans-serif;text-decoration:none}
+nav a{margin-left:22px;text-decoration:none;color:var(--muted);font-weight:500}
+nav a:hover{color:var(--ink)}
+.btn{display:inline-block;background:var(--accent);color:var(--accent-ink);border:0;border-radius:10px;padding:12px 22px;font:600 16px "Instrument Sans",sans-serif;cursor:pointer;text-decoration:none}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hero{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:start;padding:36px 0 64px}
+.hero h1{font-size:clamp(38px,6vw,64px);font-weight:800}
+.hero p.lead{color:var(--muted);font-size:19px;max-width:42ch;margin:18px 0 0}
+.studio{background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:18px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tools button{border:1.5px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:7px 14px;font:500 14px "Instrument Sans",sans-serif;cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.drop{display:grid;place-items:center;min-height:250px;border:2px dashed var(--line);border-radius:12px;text-align:center;padding:16px;cursor:pointer;background:var(--bg);transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--accent);background:var(--soft)}
+.drop img{max-width:100%;max-height:300px;border-radius:8px;display:block}
+.drop small{color:var(--muted)}
+[hidden]{display:none!important}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two>div>label{display:block;font-weight:600;font-size:15px;margin-bottom:6px}
+.drop.small{min-height:180px;padding:10px}
+.drop.small img{max-height:150px}
+.field{margin-top:12px}
+.field label{display:block;font-weight:600;font-size:15px;margin-bottom:4px}
+.field input[type=text]{width:100%;padding:11px 12px;border-radius:9px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.consent{display:flex;gap:10px;margin-top:14px;font-size:14px;color:var(--muted);align-items:flex-start}
+.consent input{margin-top:5px;width:18px;height:18px;flex:none}
+.row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+#status{margin-top:12px;font-size:15px;min-height:1.4em}
+#status.err{color:#c0392b}
+section{padding:56px 0}
+h2{font-size:clamp(28px,4vw,40px);font-weight:700;margin-bottom:10px}
+.sub{color:var(--muted);max-width:56ch;margin:0 0 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card{background:var(--surface);border:1.5px solid var(--line);border-radius:14px;padding:22px}
+.card h3{font-size:21px;margin-bottom:8px}
+.card p{margin:0;color:var(--muted);font-size:16px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px;counter-reset:s}
+.steps div{counter-increment:s;padding-left:46px;position:relative}
+.steps div::before{content:counter(s);position:absolute;left:0;top:0;width:34px;height:34px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font:700 16px "Bricolage Grotesque",sans-serif}
+.steps b{display:block}
+.steps span{color:var(--muted);font-size:16px}
+.price{display:flex;flex-direction:column;gap:10px}
+.price .amt{font:800 38px "Bricolage Grotesque",sans-serif}
+.price .amt small{font:500 15px "Instrument Sans",sans-serif;color:var(--muted)}
+.price ul{margin:0;padding-left:18px;color:var(--muted);flex:1}
+.price.pick{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.safe{background:var(--warn);color:var(--warn-ink);border-radius:14px;padding:22px}
+.safe h3{font-size:21px;margin-bottom:6px}
+.safe p{margin:0}
+footer{border-top:1.5px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:15px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+@media (max-width:480px){.two{grid-template-columns:1fr}}
+@media (max-width:820px){.hero{grid-template-columns:1fr}nav a{margin-left:14px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="logo" href="#">Pixelora</a>
+  <nav><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#safety">Safety</a></nav>
+</header>
+
+<main>
+<div class="hero">
+  <div>
+    <h1>Edit faces, backgrounds and photos in your browser</h1>
+    <p class="lead">Swap faces, remove backgrounds, sharpen low-resolution photos and change a picture with a written prompt. No software to install.</p>
+    <div class="row"><a class="btn" href="#studio">Try it free</a><a class="btn ghost" href="#features">See what it does</a></div>
+  </div>
+
+  <div class="studio" id="studio">
+    <div class="tools" role="group" aria-label="Choose a tool">
+      <button type="button" data-tool="bg" aria-pressed="true">Remove background</button>
+      <button type="button" data-tool="up" aria-pressed="false">Upscale</button>
+      <button type="button" data-tool="swap" aria-pressed="false">Face swap</button>
+      <button type="button" data-tool="head" aria-pressed="false">Head swap</button>
+      <button type="button" data-tool="edit" aria-pressed="false">Edit with prompt</button>
+    </div>
+
+    <div id="singleWrap">
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Upload a photo">
+        <div><b>Drop a photo here</b><br><small>or click to choose a JPG, PNG or WebP (max 10 MB)</small></div>
+      </div>
+      <input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+    </div>
+
+    <div class="two" id="swapWrap" hidden>
+      <div>
+        <label for="dropFace" id="lblFace">1. Face photo</label>
+        <div class="drop small" id="dropFace" tabindex="0" role="button" aria-label="Upload the face photo">
+          <div><b>Upload face photo</b><br><small>The face you want to use</small></div>
+        </div>
+        <input type="file" id="fileFace" accept="image/jpeg,image/png,image/webp" hidden>
+      </div>
+      <div>
+        <label for="dropTarget">2. Target photo</label>
+        <div class="drop small" id="dropTarget" tabindex="0" role="button" aria-label="Upload the target photo">
+          <div><b>Upload target photo</b><br><small>The photo that gets the new face</small></div>
+        </div>
+        <input type="file" id="fileTarget" accept="image/jpeg,image/png,image/webp" hidden>
+      </div>
+    </div>
+
+    <div class="field" id="promptField" hidden>
+      <label for="prompt">What should change?</label>
+      <input type="text" id="prompt" placeholder="Example: make the background a sunny beach">
+    </div>
+
+    <label class="consent"><input type="checkbox" id="consent">
+      <span>I own this photo or have permission from everyone in it. I will not use it to impersonate or harm anyone.</span></label>
+
+    <div class="row">
+      <button class="btn" id="run" disabled>Remove background</button>
+      <button class="btn ghost" id="reset" type="button">Clear</button>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+    <div id="result"></div>
+  </div>
+</div>
+
+<section id="features">
+  <h2>Four tools, one place</h2>
+  <p class="sub">Pick a tool, upload a photo, download the result.</p>
+  <div class="grid">
+    <div class="card"><h3>Head swap</h3><p>Replace the whole head, including hair, instead of only the face. Turns on once a head-swap model is set up.</p></div>
+    <div class="card"><h3>Face swap</h3><p>Replace a face in a photo with another face from a photo you provide. Video support can be added later.</p></div>
+    <div class="card"><h3>Background removal</h3><p>Cut out a person or product and get a transparent PNG for shop listings and profile pictures.</p></div>
+    <div class="card"><h3>Upscale</h3><p>Turn small, blurry pictures into larger, sharper ones that are ready to print or post.</p></div>
+    <div class="card"><h3>Prompt editing</h3><p>Describe the change in a sentence, such as a new outfit, a different setting or another style.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>How it works</h2>
+  <div class="steps" style="margin-top:22px">
+    <div><b>Upload</b><span>Choose a photo from your phone or computer.</span></div>
+    <div><b>Pick a tool</b><span>Select what you want to change and add any details.</span></div>
+    <div><b>Download</b><span>Save the finished image and run another edit if you like.</span></div>
+  </div>
+</section>
+
+<section id="pricing">
+  <h2>Pricing</h2>
+  <p class="sub">Placeholder plans. Set your own prices based on your GPU cost per job.</p>
+  <div class="grid">
+    <div class="card price"><h3>Free</h3><div class="amt">$0</div><ul><li>5 edits per day</li><li>Standard quality</li></ul><a class="btn ghost" href="#studio">Start free</a></div>
+    <div class="card price pick"><h3>Creator</h3><div class="amt">$9<small> / month</small></div><ul><li>300 edits per month</li><li>High-resolution output</li><li>Priority queue</li></ul><a class="btn" href="#studio">Choose Creator</a></div>
+    <div class="card price"><h3>Business</h3><div class="amt">$29<small> / month</small></div><ul><li>1,500 edits per month</li><li>Batch uploads</li><li>Commercial use</li></ul><a class="btn ghost" href="#studio">Choose Business</a></div>
+  </div>
+</section>
+
+<section id="safety">
+  <div class="safe">
+    <h3>Use face tools responsibly</h3>
+    <p>Only upload photos you have the right to use, and only swap in faces of people who agreed. Photos of children and of public figures are not allowed. Misuse can break the law and will get your account closed.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <span>© 2026 Pixelora</span>
+  <span><a href="#">Terms</a> &nbsp; <a href="#">Privacy</a> &nbsp; <a href="#">Report misuse</a></span>
+</footer>
+</div>
+
+<script>
+// The Netlify Function that talks to Replicate. See netlify/functions/process.js
+const API_URL = "/.netlify/functions/process";
+
+const $ = id => document.getElementById(id);
+const run = $("run"), consent = $("consent"), status = $("status"), result = $("result");
+const labels = { bg: "Remove background", up: "Upscale", swap: "Swap face", head: "Swap head", edit: "Apply edit" };
+const twoPhoto = t => t === "swap" || t === "head";
+const MAX = 10 * 1024 * 1024;
+let tool = "bg";
+const files = { main: null, face: null, target: null };
+const zones = [];
+
+function say(msg, isErr) { status.textContent = msg; status.className = isErr ? "err" : ""; }
+function refresh() {
+  const have = twoPhoto(tool) ? files.face && files.target : files.main;
+  const promptOk = tool !== "edit" || $("prompt").value.trim();
+  run.disabled = !(have && consent.checked && promptOk);
+}
+
+function bindZone(dropId, inputId, key) {
+  const d = $(dropId), inp = $(inputId), empty = d.innerHTML;
+  zones.push({ d, inp, key, empty });
+  const set = f => {
+    if (!f) return;
+    if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return say("Use a JPG, PNG or WebP image.", true);
+    if (f.size > MAX) return say("That file is over 10 MB. Choose a smaller photo.", true);
+    files[key] = f; say(""); result.innerHTML = "";
+    const img = new Image();
+    img.alt = "Preview of your upload";
+    img.src = URL.createObjectURL(f);
+    d.replaceChildren(img);
+    refresh();
+  };
+  d.addEventListener("click", () => inp.click());
+  d.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); inp.click(); } });
+  inp.addEventListener("change", () => set(inp.files[0]));
+  ["dragenter", "dragover"].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.add("over"); }));
+  ["dragleave", "drop"].forEach(ev => d.addEventListener(ev, e => { e.preventDefault(); d.classList.remove("over"); }));
+  d.addEventListener("drop", e => set(e.dataTransfer.files[0]));
+}
+bindZone("drop", "file", "main");
+bindZone("dropFace", "fileFace", "face");
+bindZone("dropTarget", "fileTarget", "target");
+
+document.querySelectorAll(".tools button").forEach(b => b.addEventListener("click", () => {
+  tool = b.dataset.tool;
+  document.querySelectorAll(".tools button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  $("singleWrap").hidden = twoPhoto(tool);
+  $("swapWrap").hidden = !twoPhoto(tool);
+  $("lblFace").textContent = tool === "head" ? "1. Head photo" : "1. Face photo";
+  $("promptField").hidden = tool !== "edit";
+  run.textContent = labels[tool];
+  say(""); result.innerHTML = "";
+  refresh();
+}));
+[consent, $("prompt")].forEach(el => el.addEventListener("input", refresh));
+
+$("reset").addEventListener("click", () => {
+  zones.forEach(z => { files[z.key] = null; z.inp.value = ""; z.d.innerHTML = z.empty; });
+  $("prompt").value = ""; consent.checked = false;
+  say(""); result.innerHTML = ""; refresh();
+});
+
+function toDataUrl(f) {
+  return new Promise((ok, fail) => {
+    const img = new Image(), u = URL.createObjectURL(f);
+    img.onload = () => {
+      const r = Math.min(1, 1800 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(u); ok(c.toDataURL("image/jpeg", 0.88));
+    };
+    img.onerror = () => fail(new Error("Could not read that image."));
+    img.src = u;
+  });
+}
+const wait = ms => new Promise(r => setTimeout(r, ms));
+
+run.addEventListener("click", async () => {
+  result.innerHTML = "";
+  run.disabled = true; say("Uploading your photo...");
+  try {
+    const body = { tool, consent: consent.checked };
+    if (twoPhoto(tool)) { body.face = await toDataUrl(files.face); body.target = await toDataUrl(files.target); }
+    else body.image = await toDataUrl(files.main);
+    if (tool === "edit") body.prompt = $("prompt").value.trim();
+
+    const start = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const job = await start.json();
+    if (!start.ok) throw new Error(job.error || "The service returned an error.");
+
+    say("Working on your photo. This usually takes under a minute.");
+    for (let i = 0; i < 60; i++) {
+      await wait(2000);
+      const r = await fetch(API_URL + "?id=" + encodeURIComponent(job.id));
+      const p = await r.json();
+      if (!r.ok) throw new Error(p.error || "Could not check progress.");
+      if (p.status === "failed" || p.status === "canceled") throw new Error(p.error || "The edit failed.");
+      if (p.status === "succeeded" && p.output) {
+        const img = new Image(); img.alt = "Edited photo"; img.src = p.output;
+        img.style.cssText = "max-width:100%;border-radius:10px;margin-top:14px;display:block";
+        const link = document.createElement("a");
+        link.href = p.output; link.target = "_blank"; link.rel = "noopener";
+        link.className = "btn"; link.textContent = "Open full image to save";
+        const row = document.createElement("div"); row.className = "row"; row.append(link);
+        result.append(img, row); say("Done.");
+        return;
+      }
+    }
+    throw new Error("It is taking too long. Try again in a moment.");
+  } catch (err) {
+    say(err.message, true);
+  } finally { refresh(); }
+});
+</script>
+</body>
+</html>
